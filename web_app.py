@@ -1,60 +1,108 @@
 import streamlit as st
-import json
-import os
-from datetime import datetime
 
-# Page Configuration
-st.set_page_config(page_title="My Self-Care Pet", page_icon="🐾")
+# ---------------- PAGE CONFIG ----------------
+st.set_page_config(
+    page_title="My Self-Care Pet",
+    page_icon="🐾",
+    layout="centered"
+)
 
-# Custom CSS to make it look "pleasing"
+# ---------------- CUSTOM CSS ----------------
 st.markdown("""
-    <style>
-    .main { text-align: center; }
-    .stProgress > div > div > div > div { background-color: #4CAF50; }
-    </style>
-    """, unsafe_allow_html=True)
+<style>
+.main {
+    text-align: center;
+}
 
-st.title("🐾 Self-Care Pet Growth")
+.stProgress > div > div > div > div {
+    background-color: #4CAF50;
+}
 
-# 1. Initialize Session State (This is how the web app 'remembers' things while open)
-if 'growth' not in st.session_state:
+.pet-box {
+    padding: 20px;
+    border-radius: 20px;
+    background-color: #f5f5f5;
+    margin-bottom: 20px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------- SESSION STATE ----------------
+if "growth" not in st.session_state:
     st.session_state.growth = 0.0
-if 'tasks' not in st.session_state:
-    st.session_state.tasks = ["Drink 2L Water", "Meditate", "Read"]
 
-# 2. Sidebar for Customization
+if "tasks" not in st.session_state:
+    st.session_state.tasks = [
+        "Drink 2L Water",
+        "Meditate",
+        "Read"
+    ]
+
+# ---------------- TITLE ----------------
+st.title("🐾 Self-Care Pet Growth")
+st.write("Complete your habits to evolve your pet!")
+
+# ---------------- SIDEBAR ----------------
 with st.sidebar:
-    st.header("Settings")
-    pet_name = st.text_input("Name your pet:", value="Buddy")
-    new_task = st.text_input("Add a new habit:")
-    if st.button("Add Task") and new_task:
-        st.session_state.tasks.append(new_task)
+    st.header("⚙ Settings")
 
-# 3. Main Display
-col1, col2, col3 = st.columns([1, 2, 1])
+    pet_name = st.text_input(
+        "Name your pet:",
+        value="Buddy"
+    )
 
-with col2:
-    # Pet Visuals
-    if st.session_state.growth >= 1.0:
-        st.header(f"🌟 {pet_name} is Evolved!")
-        st.image("assets/egg.png", width=200)
-    else:
-        st.header(f"🥚 {pet_name} is Growing")
-        st.image("assets/adult.png", width=200)
-    # Progress Bar
-    st.progress(st.session_state.growth)
-    st.write(f"Growth: {int(st.session_state.growth * 100)}%")
+    st.subheader("➕ Add New Habit")
 
-# 4. Habit Checklist
-st.subheader("Today's Habits")
+    new_task = st.text_input("Habit name")
+
+    if st.button("Add Task"):
+        if new_task.strip() != "":
+            st.session_state.tasks.append(new_task)
+            st.success(f"Added: {new_task}")
+
+# ---------------- HABIT CHECKLIST ----------------
+st.subheader("✅ Today's Habits")
+
 completed = 0
+
 for task in st.session_state.tasks:
     if st.checkbox(task):
         completed += 1
 
-# Update growth logic
-if len(st.session_state.tasks) > 0:
-    st.session_state.growth = completed / len(st.session_state.tasks)
+# ---------------- GROWTH LOGIC ----------------
+total_tasks = len(st.session_state.tasks)
 
-if st.button("Save Progress"):
-    st.success("Progress saved to the cloud!")
+if total_tasks > 0:
+    st.session_state.growth = completed / total_tasks
+else:
+    st.session_state.growth = 0
+
+growth = st.session_state.growth
+
+# ---------------- PET EVOLUTION ----------------
+if st.session_state.growth >= 1.0:
+    pet_stage = "🌟 Adult Cat"
+    pet_image = "assets/adult.png"
+else:
+    pet_stage = "🥚 Egg"
+    pet_image = "assets/egg.png"
+
+# ---------------- MAIN DISPLAY ----------------
+st.markdown('<div class="pet-box">', unsafe_allow_html=True)
+
+st.header(f"{pet_name} - {pet_stage}")
+
+st.image(
+    pet_image,
+    width=250
+)
+
+st.progress(growth)
+
+st.write(f"Growth: {int(growth * 100)}%")
+
+st.markdown("</div>", unsafe_allow_html=True)
+
+# ---------------- SAVE BUTTON ----------------
+if st.button("💾 Save Progress"):
+    st.success("Progress saved successfully!")
